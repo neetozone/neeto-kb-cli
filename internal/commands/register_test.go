@@ -50,6 +50,11 @@ func resetFlags(cmd *cobra.Command) {
 
 func runCommand(t *testing.T, response string, args ...string) (recordedRequest, string, error) {
 	t.Helper()
+	return runCommandWithStderr(t, io.Discard, response, args...)
+}
+
+func runCommandWithStderr(t *testing.T, stderr io.Writer, response string, args ...string) (recordedRequest, string, error) {
+	t.Helper()
 
 	buildApp.Do(func() {
 		cfg, err := config.Parse(product.ConfigYAML)
@@ -90,7 +95,7 @@ func runCommand(t *testing.T, response string, args ...string) (recordedRequest,
 	app.Printer.Out = out
 	app.Printer.Err = io.Discard
 	app.Root().SetOut(io.Discard)
-	app.Root().SetErr(io.Discard)
+	app.Root().SetErr(stderr)
 	app.Root().SetArgs(append([]string{"--subdomain", "demo", "--quiet"}, args...))
 	t.Cleanup(func() { resetFlags(app.Root()) })
 

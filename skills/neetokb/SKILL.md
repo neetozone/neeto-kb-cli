@@ -181,12 +181,15 @@ takes `title`, `slug`, `state`, `category_name`, `views_count`, `created_at` or
 another category path, most specific first. Missing categories are created.
 
 Publishing (`create --state published`, and any update to a published article)
-needs the Manage articles permission. Drafts need Modify articles.
+needs the Manage articles permission. Drafts need Modify articles. Creating or
+deleting a schedule needs Manage articles, whatever its kind; listing schedules
+needs Modify articles.
 
 `articles unlisted-links get` never creates a link; it fails when the article
 has none or the link expired. Use `regenerate` to create the first one. It
 replaces the old one, and the old URL stops working.
 
+The `email` of another author is null when you may not view team members.
 `authors list` rows carry `articles_count`, `published_articles_count` and
 `draft_articles_count`. Use `--sort-by articles_count` (or `name`) with
 `--order-by asc|desc`.
@@ -253,7 +256,12 @@ kind when no period is given. `navigation-links update --json-file links.json` t
 `{"header_links":[...],"footer_links":[...]}`; a set that is sent replaces the whole
 set and links left out are deleted. `redirections create --type` is `page` (default)
 or `domain`. `recommendations create --entity Article:<id>` can repeat; on update
-`--entity` replaces all entities and `--clear-entities` removes them.
+`--entity` replaces all entities and `--clear-entities` removes them. With
+`recommendations list --match-uri`, a recommendation whose regex cannot be used is
+not checked: a warning on stderr names it. Correct its `--url`.
+
+`team-members create --emails <email>` takes an optional `--role`. Without it new
+members get the workspace's default role and active members keep theirs.
 
 `themes publish <id>` makes that theme live on the public site. Built-in themes
 cannot be edited: run `themes clone <id>`, then change the clone with

@@ -1,6 +1,8 @@
 package commands
 
 import (
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"net/http"
 	"strings"
@@ -66,8 +68,25 @@ var recommendationsListCmd = &cobra.Command{
 			{Label: "Show", Command: "neetokb recommendations show <id>"},
 			{Label: "List articles", Command: "neetokb articles list"},
 		})
-		return nil
+		return warnAboutUnusableRecommendations(cmd, data)
 	},
+}
+
+func warnAboutUnusableRecommendations(cmd *cobra.Command, data jsontext.Value) error {
+	var result struct {
+		Unusable []struct {
+			ID    string `json:"id"`
+			Title string `json:"title"`
+			URL   string `json:"url"`
+		} `json:"unusable_recommendations"`
+	}
+	if err := json.Unmarshal(data, &result); err != nil {
+		return err
+	}
+	for _, r := range result.Unusable {
+		cmd.PrintErrf("Warning: recommendation %q (%s) was not checked because its regex cannot be used: %s\n", r.Title, r.ID, r.URL)
+	}
+	return nil
 }
 
 var recommendationsShowCmd = &cobra.Command{
