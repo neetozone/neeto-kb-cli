@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"bytes"
 	"reflect"
 	"testing"
 )
@@ -80,5 +81,20 @@ func TestRecommendationsUpdate_EntityWithClearEntitiesIsRefusedBeforeSending(t *
 	}
 	if req.Method != "" {
 		t.Errorf("request sent: %s %s", req.Method, req.Path)
+	}
+}
+
+func TestRecommendationsList_NamesRecommendationsThatCouldNotBeChecked(t *testing.T) {
+	stderr := &bytes.Buffer{}
+	_, _, err := runCommandWithStderr(t, stderr,
+		`{"recommendations":[],"unusable_recommendations":[{"id":"r1","title":"Billing","url":"/billing["}],"pagination":{}}`,
+		"recommendations", "list", "--match-uri", "/billing")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := `Warning: recommendation "Billing" (r1) was not checked because its regex cannot be used: /billing[` + "\n"
+	if stderr.String() != want {
+		t.Errorf("stderr = %q, want %q", stderr.String(), want)
 	}
 }
